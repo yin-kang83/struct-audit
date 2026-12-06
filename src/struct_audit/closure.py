@@ -131,7 +131,15 @@ def close_run(
 
     notes: list[str] = []
     if review_store is not None:
-        from .substance_reconcile import require_paper_approvals
+        try:
+            from .substance_reconcile import require_paper_approvals
+        except ImportError as exc:
+            # 本开源仓不含该模块（实质审批对账属闭源主线能力）。
+            # 此前直接抛裸的 ModuleNotFoundError，看不出是能力缺失还是用法错误。
+            raise ModuleNotFoundError(
+                "本开源仓不含 substance_reconcile 模块（实质审批对账属闭源主线能力）。"
+                "如需该闭环闸门，请在闭源主线仓中运行；否则不要传 review_store。"
+            ) from exc
 
         require_paper_approvals(paper, review_store)
         notes.append("实质审批对账通过：substance_approval 快照均有 approved 记录")
